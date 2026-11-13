@@ -1,0 +1,11 @@
+build/
+out/
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.o
+*.obj
+.vscode/
+.idea/
+build/screenshots/
