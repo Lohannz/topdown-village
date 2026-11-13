@@ -100,7 +100,9 @@ continua abstrata porque implementa `draw()` e `collider()`, mas não
 consultam o mapa, pedem para o mundo mover.
 
 Contratos, ownership, RAII e pontos de extensão estão detalhados em
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Receitas de mudança
+("adicionar NPC", "criar mapa", "ajustar o corte da árvore") estão em
+[`docs/COOKBOOK.md`](docs/COOKBOOK.md).
 
 | Camada | Responsabilidade |
 | --- | --- |
