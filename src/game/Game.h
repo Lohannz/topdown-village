@@ -8,6 +8,8 @@
 #include "engine/ui/DebugConsole.h"
 #include "game/InteractableSystem.h"
 #include "game/TileTarget.h"
+#include "game/NpcTarget.h"
+#include "game/DialogueBox.h"
 #include "game/Village.h"
 
 #include <string>
@@ -22,6 +24,8 @@ struct Options {
     std::string screenshotPath;
     /// Desliga o vsync (útil junto de maxFrames).
     bool vsync = true;
+    /// Teto de frames por segundo (0 = sem teto; o vsync decide).
+    int fps = 0;
     /// Roda as verificações de colisão e sai, sem abrir a janela para o usuário.
     bool selfTest = false;
     /// Hora inicial de debug (0..24). Negativo usa o valor da cena.
@@ -62,6 +66,9 @@ private:
     float m_fpsTimer = 0.0f;
     float m_fps = 0.0f;
     int m_fpsFrames = 0;
+    /// Teto de frames por segundo em vigor (0 = sem teto). O comando
+    /// `fps` muda em tempo real.
+    int m_fpsCap = 0;
     int m_width = 1280;
     int m_height = 720;
     bool m_paused = false;
@@ -75,6 +82,11 @@ private:
     InteractableSystem m_interaction;
     /// Alvo reutilizável: aponta para o tile que está sendo segurado.
     TileTarget m_tileTarget;
+    NpcTarget m_npcTarget;
+    /// Caixa de diálogo: só desenha; quem manda abrir é o clique no NPC.
+    DialogueBox m_dialogue;
+    /// Porta já disparada? Desarma ao entrar numa, rearma ao sair.
+    bool m_doorArmed = true;
 };
 
 } // namespace game

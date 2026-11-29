@@ -16,6 +16,13 @@ void Camera::setZoom(float zoom) {
     clampToBounds();
 }
 
+void Camera::setTilt(float tilt) {
+    // Abaixo de 0.25 o chão vira uma linha e o billboard estoura;
+    // acima de 1 não é 3/4, é top-down esticado.
+    m_tilt = std::clamp(tilt, 0.25f, 1.0f);
+    clampToBounds();
+}
+
 void Camera::setPosition(const Vec2& position) {
     m_position = position;
     clampToBounds();
@@ -37,7 +44,9 @@ void Camera::setWorldBounds(const Rect& bounds) {
 }
 
 Vec2 Camera::size() const {
-    return {static_cast<float>(m_viewportWidth) / m_zoom, static_cast<float>(m_viewportHeight) / m_zoom};
+    const float scaleY = m_zoom * m_tilt;
+    return {static_cast<float>(m_viewportWidth) / m_zoom,
+            static_cast<float>(m_viewportHeight) / scaleY};
 }
 
 void Camera::clampToBounds() {
@@ -64,16 +73,18 @@ void Camera::clampToBounds() {
 }
 
 Mat4 Camera::viewProjection() const {
+    const float scaleY = m_zoom * m_tilt;
+
     Vec2 cam = m_position;
     if (m_pixelSnap) {
         cam.x = std::floor(cam.x * m_zoom) / m_zoom;
-        cam.y = std::floor(cam.y * m_zoom) / m_zoom;
+        cam.y = std::floor(cam.y * scaleY) / scaleY;
     }
 
     const float halfW = static_cast<float>(m_viewportWidth) * 0.5f;
     const float halfH = static_cast<float>(m_viewportHeight) * 0.5f;
 
-    const Mat4 view = Mat4::translation(halfW, halfH) * Mat4::scale(m_zoom, m_zoom) *
+    const Mat4 view = Mat4::translation(halfW, halfH) * Mat4::scale(m_zoom, scaleY) *
                       Mat4::translation(-cam.x, -cam.y);
 
     return Mat4::ortho(0.0f, static_cast<float>(m_viewportWidth),
@@ -88,13 +99,26 @@ Rect Camera::visibleRect() const {
 Vec2 Camera::screenToWorld(const Vec2& screen) const {
     const float halfW = static_cast<float>(m_viewportWidth) * 0.5f;
     const float halfH = static_cast<float>(m_viewportHeight) * 0.5f;
-    return {(screen.x - halfW) / m_zoom + m_position.x, (screen.y - halfH) / m_zoom + m_position.y};
+    const float scaleY = m_zoom * m_tilt;
+    return {(screen.x - halfW) / m_zoom + m_position.x,
+            (screen.y - halfH) / scaleY + m_position.y};
 }
 
 Vec2 Camera::worldToScreen(const Vec2& world) const {
     const float halfW = static_cast<float>(m_viewportWidth) * 0.5f;
     const float halfH = static_cast<float>(m_viewportHeight) * 0.5f;
-    return {(world.x - m_position.x) * m_zoom + halfW, (world.y - m_position.y) * m_zoom + halfH};
+    const float scaleY = m_zoom * m_tilt;
+    return {(world.x - m_position.x) * m_zoom + halfW,
+            (world.y - m_position.y) * scaleY + halfH};
+}
+
+Rect Camera::uprightScreenRect(const Rect& worldBounds) const {
+    // O sprite é desenhado com altura `h / tilt` para voltar ao tamanho
+    // original depois da projeção. O topo sobe, a base fica parada.
+    const float extra = worldBounds.h * (1.0f / m_tilt - 1.0f);
+    const Vec2 topLeft = worldToScreen({worldBounds.x, worldBounds.y - extra});
+    const Vec2 bottomRight = worldToScreen({worldBounds.right(), worldBounds.bottom()});
+    return {topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y};
 }
 
 } // namespace ue

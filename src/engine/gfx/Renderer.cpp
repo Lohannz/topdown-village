@@ -55,6 +55,7 @@ void Renderer::begin(const Camera& camera, float time, const Color& ambient) {
     m_time = time;
     m_ambient = ambient;
     m_projection = camera.viewProjection();
+    m_tilt = camera.tilt();
     m_batch.clear();
     m_current = m_default;
     m_drawCalls = 0;
@@ -78,10 +79,17 @@ void Renderer::beginUi(int width, int height) {
                                static_cast<float>(height), 0.0f);
     m_ambient = Color::white();
     m_current = m_default;
+    m_tilt = 1.0f;
 }
 
 void Renderer::drawSprite(const Material& material, const Rect& destination, const Rect& uv,
-                          const Color& tint) {    if (!m_open) {
+                          const Color& tint) {
+    drawSpriteFlags(material, destination, uv, 0, tint);
+}
+
+void Renderer::drawSpriteFlags(const Material& material, const Rect& destination, const Rect& uv,
+                               int flags, const Color& tint) {
+    if (!m_open) {
         return;
     }
 
@@ -95,7 +103,27 @@ void Renderer::drawSprite(const Material& material, const Rect& destination, con
         m_current = material;
     }
 
-    pushQuad(destination, uv, multiply(material.tint(), tint));
+    pushQuadFlags(destination, uv, flags, multiply(material.tint(), tint));
+}
+
+void Renderer::drawSpriteUpright(const Material& material, const Rect& destination, const Rect& uv,
+                                 const Color& tint) {
+    drawSpriteUprightFlags(material, destination, uv, 0, tint);
+}
+
+void Renderer::drawSpriteUprightFlags(const Material& material, const Rect& destination,
+                                      const Rect& uv, int flags, const Color& tint) {
+    if (m_tilt >= 1.0f) {
+        drawSpriteFlags(material, destination, uv, flags, tint);
+        return;
+    }
+
+    // A projeção multiplica o Y por `tilt`. Para o sprite terminar com a
+    // altura original na tela, ele precisa de `h / tilt` no mundo. A
+    // base fica onde estava: o pé do personagem não se move.
+    const float height = destination.h / m_tilt;
+    const float y = destination.y + destination.h - height;
+    drawSpriteFlags(material, {destination.x, y, destination.w, height}, uv, flags, tint);
 }
 
 void Renderer::drawRect(const Rect& destination, const Color& color) {
@@ -103,20 +131,35 @@ void Renderer::drawRect(const Rect& destination, const Color& color) {
 }
 
 void Renderer::pushQuad(const Rect& dst, const Rect& uv, const Color& color) {
+    pushQuadFlags(dst, uv, 0, color);
+}
+
+void Renderer::pushQuadFlags(const Rect& dst, const Rect& uv, int flags, const Color& color) {
     const Vec2 tl{dst.x, dst.y};
     const Vec2 tr{dst.right(), dst.y};
     const Vec2 br{dst.right(), dst.bottom()};
     const Vec2 bl{dst.x, dst.bottom()};
 
-    const Vec2 uvtl{uv.x, uv.y};
-    const Vec2 uvtr{uv.x + uv.w, uv.y};
-    const Vec2 uvbr{uv.x + uv.w, uv.y + uv.h};
-    const Vec2 uvbl{uv.x, uv.y + uv.h};
+    // Cantos em coordenadas locais da célula (0..1), na ordem do quad.
+    Vec2 corners[4] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
+    for (Vec2& corner : corners) {
+        if ((flags & 4) != 0) {
+            corner = {corner.y, corner.x}; // diagonal: troca u/v
+        }
+        if ((flags & 1) != 0) {
+            corner.x = 1.0f - corner.x;
+        }
+        if ((flags & 2) != 0) {
+            corner.y = 1.0f - corner.y;
+        }
+    }
 
-    m_batch.push_back({tl, uvtl, color});
-    m_batch.push_back({tr, uvtr, color});
-    m_batch.push_back({br, uvbr, color});
-    m_batch.push_back({bl, uvbl, color});
+    const Vec2 positions[4] = {tl, tr, br, bl};
+    for (int i = 0; i < 4; ++i) {
+        m_batch.push_back({positions[i],
+                           {uv.x + corners[i].x * uv.w, uv.y + corners[i].y * uv.h},
+                           color});
+    }
     ++m_sprites;
 }
 

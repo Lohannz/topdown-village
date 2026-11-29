@@ -62,7 +62,7 @@ void Character::draw(Renderer& renderer) {
     if (!visible || !m_material.texture()) {
         return;
     }
-    renderer.drawSprite(m_material, Rect{position, size}, m_sheet.uv(m_animator.frame()));
+    renderer.drawSpriteUpright(m_material, Rect{position, size}, m_sheet.uv(m_animator.frame()));
 }
 
 Rect Character::collider() const {

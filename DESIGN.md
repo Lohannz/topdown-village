@@ -40,7 +40,8 @@ build web.
 | Tile | 16x16 px |
 | Personagem | 16x24 px, origem visual nos pés |
 | Resolução da janela | 1280x720, redimensionável |
-| Zoom padrão | 3.0 (mundo visível ≈ 427x240 px) |
+| Zoom padrão | 3.0 (mundo visível ≈ 427x320 px) |
+| Inclinação da câmera | `tilt = 0.75`: chão 3/4, 16 px viram 12 px de altura |
 | Atlas | uma textura por categoria (tiles, personagens) |
 | Filtro de textura | `GL_NEAREST`, sem mipmap |
 | Passo de simulação | fixo, 1/60 s, no máximo 5 passos por frame |
@@ -131,13 +132,43 @@ layer props
 ...
 ```
 
-Colisão fica em `assets/tiles/tileset.rules`, uma linha por tile:
-`<id> <nome> <solido>`. Se qualquer camada tiver um tile sólido na
-célula, a célula bloqueia. Fora do mapa conta como parede.
+Colisão fica em `assets/tiles/<atlas>.rules`, uma linha por tile:
+`<id> <nome> <solido> <em_pe>`. Se qualquer camada tiver um tile sólido na
+célula, a célula bloqueia. Fora do mapa conta como parede. A quarta coluna
+(`em_pe`) é opcional: vale 1 para tiles desenhados em pé na câmera 3/4.
+
+Um mapa pode usar vários atlas: `tileset <nome>` no header define o padrão
+e cada camada pode apontar o seu com `layer <nome> tileset <nome>`. Os ids
+são **locais ao atlas**, então o jogo consulta o nome (`tileIdByName`) em
+vez de fixar número — redesenhar a arte não quebra mais o corte de árvore.
+Duas camadas no mesmo atlas compartilham textura e material. Detalhes e o
+plano de autotiling em `docs/TILESETS.md`.
 
 `World::moveWithCollision` resolve o deslocamento eixo por eixo, em
 passos de 1 px, o que impede atravessar paredes em velocidades altas e
 dá deslizamento lateral de graça.
+
+### Câmera 3/4
+
+A projeção é ortográfica com inclinação só no eixo Y: `Camera::setTilt(0.75)`
+comprime o chão (o mundo visível passa a ter 427x320 px) sem girar nada.
+Colisão, ordenação por `depth()` e o formato do mapa continuam em
+coordenadas de mundo; a inclinação existe só na projeção.
+
+Quem precisa parecer "de pé" desfaz a compressão: `Renderer::drawSpriteUpright`
+mantém a base do sprite parada e cresce a altura por `1/tilt`. Personagens
+usam sempre; tiles, quando `em_pe = 1` (árvore, cerca, parede, porta,
+janela). Telhado fica deitado de propósito: telhado é superfície vista de
+cima, parede é face vertical.
+
+`Camera::uprightScreenRect` devolve o retângulo que o sprite ocupa na tela.
+É ele que o clique usa para acertar NPC e árvore — o `bounds()` de mundo do
+NPC fica comprimido e erraria por até um terço da altura. `beginUi` zera o
+tilt, então caixa de diálogo e console não achatam.
+
+Limites da arte atual: as árvores cabem em um tile, então ficam menores que
+o personagem. Para o 3/4 render mais, o próximo passo é arte desenhada para
+isso (copa de 2–3 tiles de altura).
 
 Detalhes em `docs/adr/0005-formato-de-mapa-proprio.md`.
 
@@ -182,8 +213,20 @@ tingida pelo ciclo do dia.
 `DebugConsole` cuida de histórico, edição e parsing; o jogo registra os
 comandos em `Game::registerConsoleCommands`. Comandos atuais: `help`,
 `time`, `hour`, `timescale`, `nextday`, `pause`, `speed`, `pos`, `tp`,
-`stats` e `clear`. `--console` abre o console na inicialização e
-`--cmd "timescale 5"` executa um comando nesse momento.
+`map`, `talk`, `stats`, `fps`, `ambient`, `warmth`, `mouse`, `cursor`, `close` e
+`clear`. `--console` abre o console na inicialização e
+`--cmd "timescale 5"` executa um comando nesse momento. `close` existe
+para tirar a sobreposição antes de `--screenshot`.
+
+A caixa de diálogo com NPC fica na parte de baixo da tela
+(`game/DialogueBox`): fundo escuro, nome em amarelo e fala quebrada na
+largura disponível. Usa a mesma fonte do console, então o texto é ASCII
+(acentos viram `?`). O fluxo é: clique no sprite do NPC (hit-test em
+`bounds()`, não em tile) -> `NpcTarget` valida alcance e fala do dia ->
+`onInteractComplete` guarda a linha -> `Game` abre a caixa. Com ela
+aberta, `World::setInputCaptured(true)` para o jogador; clique, `Esc`,
+`Espaço` ou `Enter` fecham. O comando `talk <nome>` percorre o mesmo
+caminho sem depender do mouse.
 
 Detalhes em `docs/adr/0008-console-de-debug-com-fonte-bitmap.md`.
 
@@ -222,6 +265,7 @@ Modos de linha de comando:
 | `--frames <n>` | roda n frames e fecha (usado em teste) |
 | `--screenshot <png>` | grava o último frame em PNG |
 | `--no-vsync` | desliga vsync |
+| `--fps <n>` | teto de frames por segundo (0 = sem teto) |
 | `--selftest` | roda as verificações de colisão e relógio e sai |
 | `--hour <h>` | começa em uma hora de debug (0–24) |
 | `--time-scale <x>` | multiplica a velocidade do relógio (1 = normal) |
@@ -235,9 +279,11 @@ Sem datas e sem conteúdo de jogo definido. Cada etapa só entra se
 resolver uma necessidade real da base.
 
 **S1 — Mundo e ferramentas**
-- Importador de mapas do Tiled (`.tmx`/`.tsx`), mantendo o formato texto
-  como formato de teste.
-- Autotile / transições de terreno.
+- ~~Importador de mapas do Tiled (`.tmx`/`.tsx`)~~ **feito**: `Tmx.cpp` +
+  `Tilemap::loadTmx` (camadas, múltiplos tilesets, espelho, objetos e
+  portas por dados). Ver `docs/TILED.md`.
+- Autotile / transições de terreno (no Tiled, via terrain set e
+  automapping; o motor não recalcula máscara).
 - Sistema de interação genérico (alvo à frente + tecla de ação).
 - HUD de jogo (o `TextRenderer` do console já cobre o desenho de texto).
 - Áudio via SDL3.

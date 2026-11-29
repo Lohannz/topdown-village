@@ -15,6 +15,14 @@ class Camera {
 public:
     void setViewport(int width, int height);
     void setZoom(float zoom);
+
+    /// Inclinação da câmera no eixo de profundidade (Y). 1 = top-down
+    /// puro; 0.75 comprime o chão e dá o look 3/4. Não gira o mundo:
+    /// só encurta o eixo Y na projeção, então colisão e ordenação
+    /// continuam em coordenadas de mundo.
+    void setTilt(float tilt);
+    [[nodiscard]] float tilt() const { return m_tilt; }
+
     void setPosition(const Vec2& position);
     void setPixelSnap(bool enabled) { m_pixelSnap = enabled; }
     void setWorldBounds(const Rect& bounds);
@@ -40,11 +48,18 @@ public:
     [[nodiscard]] Vec2 screenToWorld(const Vec2& screen) const;
     [[nodiscard]] Vec2 worldToScreen(const Vec2& world) const;
 
+    /// Retângulo de tela ocupado por um objeto desenhado "em pé"
+    /// (billboard): a base fica no lugar do `bounds` e a altura cresce
+    /// 1/tilt para compensar a compressão da projeção. É o retângulo
+    /// que o jogador vê e, portanto, o que o mouse deve acertar.
+    [[nodiscard]] Rect uprightScreenRect(const Rect& worldBounds) const;
+
 private:
     void clampToBounds();
 
     Vec2 m_position{0.0f, 0.0f};
     float m_zoom = 3.0f;
+    float m_tilt = 1.0f;
     int m_viewportWidth = 1280;
     int m_viewportHeight = 720;
     bool m_pixelSnap = true;

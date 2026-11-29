@@ -16,6 +16,10 @@ bool World::load(const std::string& mapPath, const std::string& tilesetPath, con
         return false;
     }
 
+    // Os obstáculos estáticos pertencem ao mapa anterior: uma casa nova
+    // não herda a pegada da antiga.
+    m_staticColliders.clear();
+
     m_camera.setWorldBounds(m_tilemap.worldBounds());
     return true;
 }
@@ -86,6 +90,15 @@ bool World::canOccupy(const Rect& box) const {
             if (m_tilemap.solidAt(x, y)) {
                 return false;
             }
+        }
+    }
+
+    // Obstáculos que não são tile: a pegada de uma casa, o tronco de uma
+    // árvore. Ficam fora do tilemap porque o desenho é maior que a
+    // colisão e não alinha com a grade.
+    for (const Rect& solid : m_staticColliders) {
+        if (solid.intersects(box)) {
+            return false;
         }
     }
     return true;

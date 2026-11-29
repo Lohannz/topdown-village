@@ -34,6 +34,23 @@ public:
     void drawSprite(const Material& material, const Rect& destination, const Rect& uv,
                     const Color& tint = Color::white());
 
+    /// Igual a `drawSprite`, mas espelha/rotaciona o recorte da textura.
+    /// `flags`: 1 = horizontal, 2 = vertical, 4 = diagonal (os mesmos
+    /// bits do GID do Tiled). É o que faz um tile pintado com `X` no
+    /// editor aparecer igual no jogo.
+    void drawSpriteFlags(const Material& material, const Rect& destination, const Rect& uv,
+                         int flags, const Color& tint = Color::white());
+
+    /// Sprite "em pé": mantém a base em `destination` e usa altura
+    /// `h / tilt`, compensando a compressão da câmera 3/4. Depois de
+    /// `beginUi` não há tilt, então equivale a `drawSprite`.
+    void drawSpriteUpright(const Material& material, const Rect& destination, const Rect& uv,
+                           const Color& tint = Color::white());
+
+    /// `drawSpriteUpright` com espelho/rotação.
+    void drawSpriteUprightFlags(const Material& material, const Rect& destination, const Rect& uv,
+                                int flags, const Color& tint = Color::white());
+
     /// Retângulo sólido. Útil para depuração de colisores e barras de UI.
     void drawRect(const Rect& destination, const Color& color);
 
@@ -50,6 +67,7 @@ public:
 private:
     void flush();
     void pushQuad(const Rect& destination, const Rect& uv, const Color& color);
+    void pushQuadFlags(const Rect& destination, const Rect& uv, int flags, const Color& color);
 
     float m_time = 0.0f;
     Color m_ambient = Color::white();
@@ -58,6 +76,9 @@ private:
     Texture m_white;
     Material m_default;
     Material m_current;
+    /// Compressão Y da projeção atual (1 = top-down). Usada por
+    /// `drawSpriteUpright` para desfazer o achatamento.
+    float m_tilt = 1.0f;
     std::vector<Vertex> m_batch;
     Mat4 m_projection;
     int m_drawCalls = 0;

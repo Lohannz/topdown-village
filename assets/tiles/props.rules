@@ -1,0 +1,11 @@
+# Regras do atlas de objetos: <id> <nome> <solido> <em_pe>
+# Ids são locais a ESTE atlas. A árvore aqui é 0, não 8: o mesmo número
+# em outro atlas significa outra coisa.
+0 tree 1 1
+1 bush 1 0
+2 rock 1 0
+3 fence 1 1
+4 wall 1 1
+5 roof 1 0
+6 door 0 1
+7 window 1 1

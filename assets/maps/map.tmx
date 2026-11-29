@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="30" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="9">
+ <tileset firstgid="1" source="../tiles/ground.tsx"/>
+ <layer id="1" name="Camada de Blocos 1" width="30" height="30">
+  <data encoding="csv">
+9,9,9,9,9,9,1,1,9,9,9,9,9,9,9,9,9,9,1,1,9,9,9,9,9,9,9,9,9,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,9,
+9,9,9,9,9,9,9,1,1,9,9,9,9,9,9,9,9,9,9,9,9,1,1,9,9,9,9,9,9,9
+</data>
+ </layer>
+ <objectgroup id="2" name="portas">
+  <object id="1" name="porta-topo-1" type="door" x="96" y="0" width="32" height="16">
+   <properties>
+    <property name="to_map" value="forest"/>
+    <property name="to_x" value="7"/>
+    <property name="to_y" value="13"/>
+   </properties>
+  </object>
+  <object id="2" name="porta-topo-2" type="door" x="288" y="0" width="32" height="16">
+   <properties>
+    <property name="to_map" value="beach"/>
+    <property name="to_x" value="7"/>
+    <property name="to_y" value="13"/>
+   </properties>
+  </object>
+  <object id="3" name="porta-fundo-1" type="door" x="112" y="464" width="32" height="16">
+   <properties>
+    <property name="to_map" value="beach"/>
+    <property name="to_x" value="7"/>
+    <property name="to_y" value="13"/>
+   </properties>
+  </object>
+  <object id="4" name="porta-fundo-2" type="door" x="336" y="464" width="32" height="16">
+   <properties>
+    <property name="to_map" value="beach"/>
+    <property name="to_x" value="7"/>
+    <property name="to_y" value="13"/>
+   </properties>
+  </object>
+  <object id="5" name="porta-esq-1" type="door" x="0" y="96" width="16" height="32">
+   <properties>
+    <property name="to_map" value="beach"/>
+    <property name="to_x" value="7"/>
+    <property name="to_y" value="13"/>
+   </properties>
+  </object>
+  <object id="6" name="porta-esq-2" type="door" x="0" y="224" width="16" height="32">
+   <properties>
+    <property name="to_map" value="beach"/>
+    <property name="to_x" value="7"/>
+    <property name="to_y" value="13"/>
+   </properties>
+  </object>
+  <object id="7" name="porta-dir-1" type="door" x="464" y="32" width="16" height="32">
+   <properties>
+    <property name="to_map" value="beach"/>
+    <property name="to_x" value="7"/>
+    <property name="to_y" value="13"/>
+   </properties>
+  </object>
+  <object id="8" name="porta-dir-2" type="door" x="464" y="240" width="16" height="32">
+   <properties>
+    <property name="to_map" value="beach"/>
+    <property name="to_x" value="7"/>
+    <property name="to_y" value="13"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

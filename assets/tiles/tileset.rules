@@ -1,19 +1,21 @@
-# Regras do tileset: <id> <nome> <solido>
+# Regras do tileset: <id> <nome> <solido> <em_pe>
 # Lido por Tilemap::loadRules. Colisão é por camada: se qualquer camada
 # tiver um tile sólido na célula, a célula bloqueia.
-0 grass 0
-1 grass_alt 0
-2 flowers 0
-3 dirt 0
-4 dirt_alt 0
-5 water 1
-6 water_deep 1
-7 sand 0
-8 tree 1
-9 bush 1
-10 rock 1
-11 fence 1
-12 wall 1
-13 roof 1
-14 door 1
-15 window 1
+# <em_pe> = 1 desenha o tile "em pé" na câmera 3/4: a base fica na
+# célula e o desenho cresce para cima.
+0 grass 0 0
+1 grass_alt 0 0
+2 flowers 0 0
+3 dirt 0 0
+4 dirt_alt 0 0
+5 water 1 0
+6 water_deep 1 0
+7 sand 0 0
+8 tree 1 1
+9 bush 1 0
+10 rock 1 0
+11 fence 1 1
+12 wall 1 1
+13 roof 1 0
+14 door 0 1
+15 window 1 1

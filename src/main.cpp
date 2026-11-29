@@ -13,6 +13,7 @@ void printUsage() {
         "  --frames <n>        roda apenas n frames e fecha (teste)\n"
         "  --screenshot <png>  grava o ultimo frame em PNG\n"
         "  --no-vsync          desliga a sincronizacao vertical\n"
+        "  --fps <n>           teto de frames por segundo (0 = sem teto)\n"
         "  --selftest          roda as verificacoes e sai\n"
         "  --hour <h>          comeca em uma hora de debug (0..24)\n"
         "  --time-scale <x>    acelera o relogio (1 = normal, 5 = 5x)\n"
@@ -37,6 +38,11 @@ int main(int argc, char** argv) {
             options.screenshotPath = argv[++i];
         } else if (std::strcmp(argument, "--no-vsync") == 0) {
             options.vsync = false;
+        } else if (std::strcmp(argument, "--fps") == 0 && i + 1 < argc) {
+            options.fps = std::atoi(argv[++i]);
+            if (options.fps < 0) {
+                options.fps = 0;
+            }
         } else if (std::strcmp(argument, "--selftest") == 0) {
             options.selfTest = true;
         } else if (std::strcmp(argument, "--hour") == 0 && i + 1 < argc) {

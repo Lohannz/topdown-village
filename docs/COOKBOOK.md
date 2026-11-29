@@ -115,70 +115,71 @@ ponta a ponta que derruba uma árvore real.
 
 ## 4. Criar um mapa novo
 
-**Objetivo:** um arquivo de mapa novo, carregável por `map <id>`.
+**Objetivo:** um mapa novo, carregável por `map <id>`.
 
 **Onde:** `assets/maps/` + `kMaps` em `src/game/Village.cpp`.
 
-**Passos:**
+**Passos (Tiled):**
 
-1. Copie `assets/maps/house.map` e ajuste o cabeçalho:
-   ```
-   version 1
-   size <largura> <altura>
-   tilesize 16
-   layers 2
-   layer ground
-   <altura linhas com largura inteiros>
-   layer props
-   <altura linhas com largura inteiros>
-   ```
-2. Cada linha precisa ter **exatamente** `largura` números. `-1` = vazio.
-3. Os ids vêm do grid do `tileset.png` (8×8 células de 16 px, id = linha*8 + coluna).
-4. O que é sólido está em `assets/tiles/tileset.rules` (`<id> <nome> <solido>`).
-5. Adicione uma linha no catálogo:
+1. **Map → New → Map**: *Orthogonal*, tamanho fixo, tile 16x16,
+   *Infinite* desligado.
+2. **Map → Add External Tileset** e escolha o `.tsx` (ex.:
+   `assets/tiles/ground.tsx`). Não marque *Embed in Map*.
+3. Em *Preferences → General*, deixe **Store tile layer data as: CSV**
+   e sem compressão.
+4. Pinte as camadas; a ordem no painel é a ordem de desenho. Para casas
+   e árvores, use uma *object layer* com um tileset de imagens soltas
+   (ver `docs/TILED.md`, seção 13).
+5. Salve como `assets/maps/minha_casa.tmx`.
+6. Adicione uma linha no catálogo:
    ```cpp
    constexpr MapEntry kMaps[] = {
        {"village", "maps/village.map", 40, 30},
        {"house", "maps/house.map", 6, 6},
-       {"minha_casa", "maps/minha_casa.map", 4, 4},   // <- aqui
+       {"minha_casa", "maps/minha_casa.tmx", 4, 4},   // <- aqui
    };
    ```
+   O par de números é o tile onde os pés caem no boot/`map`.
 
 **Prova:** `.\build\debug\vila-2d.exe --cmd "map minha_casa" --frames 5 --screenshot build\m.png`
 e abrir `build/m.png`.
 
+**Mapa pelo formato antigo:** copie `assets/maps/house.map`. Cada linha
+precisa ter exatamente `largura` números (`-1` = vazio), os ids são
+locais ao atlas e o sólido está em `<nome>.rules`. Serve para testes;
+para autoria, prefira o Tiled.
+
 **Armadilha:** `tools/gen_assets.py` **regenera** `village.map` e
 `tileset.png`. Se você editou esses arquivos à mão, rodar o gerador
-sobrescreve tudo. Para mapas novos (como `house.map`) não há problema.
+sobrescreve tudo. Mapas `.tmx` não são tocados.
 
 ---
 
 ## 5. Fazer uma porta trocar de mapa
 
-**Objetivo:** pisar num tile e ir para outro mapa.
+**Objetivo:** pisar numa célula e ir para outro mapa.
 
-**Onde:** `Game::step` (registro do gatilho) e `Village::enter` (a troca).
+**Onde (TMX):** tudo no Tiled; o motor lê a object layer.
 
 **Passos:**
 
-1. Torne a porta atravessável em `assets/tiles/tileset.rules`:
-   `14 door 0`.
-2. No `step`, depois de `m_world.update(dt)`, leia o tile dos pés:
-   ```cpp
-   const ue::Character* player = static_cast<ue::Character*>(m_world.player());
-   const int tile = m_world.tilemap().tileSize();
-   const int tx = static_cast<int>(player->feet().x / tile);
-   const int ty = static_cast<int>(player->feet().y / tile);
-   if (m_world.tilemap().tileAt(tx, ty, 1) == 14) {
-       m_village.enter(m_world, m_renderer, "house");
-   }
-   ```
-3. Cuidado: `enter` recarrega o mapa e limpa os objetos. Não chame em todo
-   passo — uma porta precisa de um "já estou trocando" ou de comparar o
-   mapa atual (`m_village.mapId()`).
+1. No mapa de origem, crie um **retângulo** (Insert Rectangle) sobre a
+   célula em frente à porta. Não precisa de tile desenhado.
+2. Nas propriedades do objeto:
+   - `type` (ou *Class*) = `door`
+   - `to_map` = id do mapa de destino (ex.: `house`)
+   - `to_x`, `to_y` = tile de chegada no destino
+3. No mapa de destino, repita com um objeto apontando de volta. Não há
+   tabela de portas no código.
+4. Se o destino for um mapa novo, registre-o em `kMaps` (receita 4).
 
-**Prova:** andar até a porta e ver o mapa trocar no terminal
-(`vila: mapa 'house' ...`).
+**Prova:** `--cmd "map tiled_demo" --cmd "tp 11 10"` — a porta do demo
+leva para `house` (`vila: mapa 'house' ...`).
+
+**Mapas `.map` antigos:** a porta é a tabela `kDoors` em
+`src/game/Village.cpp` (`{"village", 15, 22, {"house", 6, 6}}`) mais um
+tile `door` atravessável nas regras. O motor consulta `doorAt` nos dois
+casos.
 
 ---
 

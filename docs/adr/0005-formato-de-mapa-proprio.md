@@ -22,7 +22,7 @@ layer props
 ```
 
 Colisão vem de um arquivo separado (`tileset.rules`), também texto:
-`<id> <nome> <solido>`.
+`<id> <nome> <solido> <em_pe>`, com a última coluna opcional.
 
 ## Motivo
 

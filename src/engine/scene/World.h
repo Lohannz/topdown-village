@@ -35,6 +35,11 @@ public:
 
     void add(std::unique_ptr<Object> object);
 
+    /// Obstáculo estático que não é tile: o rodapé de uma casa, o tronco
+    /// de uma árvore. O tilemap continua dono das regras de tile; isto
+    /// complementa. Limpo a cada `load` (o obstáculo pertence ao mapa).
+    void addStaticCollider(const Rect& box) { m_staticColliders.push_back(box); }
+
     /// Remove todos os objetos do mapa atual, exceto o jogador
     /// registrado em `setPlayer`. Usado na troca de mapas: o jogador
     /// atravessa a porta, os NPCs do mapa anterior não.
@@ -73,6 +78,7 @@ private:
     GameTime m_time;
     std::vector<std::unique_ptr<Object>> m_objects;
     std::vector<Object*> m_drawOrder;
+    std::vector<Rect> m_staticColliders;
     Input* m_input = nullptr;
     Object* m_player = nullptr;
     bool m_inputCaptured = false;

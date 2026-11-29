@@ -73,6 +73,7 @@ vila-2d.exe --selftest
 | `--frames <n>` | roda apenas `n` frames e fecha |
 | `--screenshot <png>` | grava o último frame em PNG |
 | `--no-vsync` | desliga a sincronização vertical |
+| `--fps <n>` | teto de frames por segundo (0 = sem teto) |
 | `--selftest` | roda as verificações e sai |
 | `--hour <h>` | começa em uma hora de debug (0–24) |
 | `--time-scale <x>` | multiplica a velocidade do relógio (1 = normal) |
@@ -162,7 +163,14 @@ anda enquanto estiver aberto; a simulação e o relógio continuam rodando.
 | `pos` | posição do sprite e dos pés |
 | `tp <x> <y>` | teleporta para o tile `x,y` |
 | `map <id>` | troca de mapa (`village`, `house`) |
+| `talk <nome>` | fala com o NPC sem depender do mouse |
 | `stats` | draw calls, sprites e FPS |
+| `fps [n]` | teto de FPS (0 = sem teto) |
+| `ambient` | cor de luz ambiente atual |
+| `warmth <x>` | esquenta/esfria a luz (-1 frio, 1 quente) |
+| `mouse` | posição do mouse em tela e em mundo |
+| `cursor` | liga/desliga a mira no tile sob o cursor |
+| `close` | fecha o console (útil com `--cmd` antes de capturar) |
 | `clear` | limpa o histórico |
 
 O texto usa um atlas bitmap próprio em `assets/fonts/debug.png` e o mesmo
@@ -171,32 +179,60 @@ shader dos sprites. `--console` abre o console já na inicialização;
 
 ## Mapas
 
-Cada mapa é um arquivo de texto em `assets/maps`. O formato está
-documentado em `engine/scene/Tilemap.h`:
+O caminho principal é o **Tiled**: mapas `.tmx` com tilesets `.tsx`
+externos, dados de camada em CSV. O motor lê o mapa e desenha; não há
+matriz de números para editar à mão. O guia completo (como autorar,
+propriedades, objetos, portas) está em `docs/TILED.md`.
+
+O que o motor entende do `.tmx`:
+
+- **Camadas de tile** na ordem do arquivo. Se uma camada mistura
+  tilesets, ela é dividida em sub-camadas na leitura.
+- **Vários tilesets**, com `firstgid` (o GID global vira id local).
+- **Espelho/rotação** dos bits altos do GID (`X`/`Y`/`Z` no Tiled).
+- **Tile objects** → `Prop`: sprite de tamanho livre, com âncora nos pés
+  e colisor próprio (`solid`, `upright`, `collider_w`, `collider_h` no
+  `.tsx` ou no objeto).
+- **Retângulos `type="door"`** com `to_map`/`to_x`/`to_y` → portas sem
+  código por porta.
+
+As propriedades dos tiles podem ficar no `.tsx`; se não houver, o motor
+cai num `.rules` ao lado da imagem (`<id> <nome> <solido> <em_pe>`), o
+que mantém a arte antiga funcionando.
+
+O formato de texto antigo continua abrindo como formato de teste
+(`engine/scene/Tilemap.h`):
 
 ```
 version 1
 size <largura> <altura>
 tilesize <pixels>
+tileset <nome>
 layers <n>
-layer <nome>
+layer <nome> [tileset <nome>]
 <altura linhas com largura inteiros, -1 = vazio>
-...
 ```
 
-Os ids vêm do grid do `tileset.png` (8×8 células de 16 px, da esquerda
-para a direita, de cima para baixo) e o que é sólido está em
-`tileset.rules`. As camadas desenham na ordem do arquivo; se qualquer
-camada tiver um tile sólido na célula, a célula bloqueia.
+Mapas de demonstração:
+
+| id | arquivo | o que mostra |
+| --- | --- | --- |
+| `village` | `maps/village.map` | vila, NPCs, portas estáticas |
+| `house` | `maps/house.map` | interior, volta para a vila |
+| `atlas_demo` | `maps/atlas_demo.map` | dois atlas no mesmo mapa |
+| `props_demo` | `maps/props_demo.map` | sprites maiores que um tile |
+| `tiled` | `maps/map.tmx` | mapa do Tiled do usuário |
+| `tiled_demo` | `maps/tiled_demo.tmx` | camadas, 3 tilesets, espelho, objetos e porta |
 
 O catálogo `kMaps` em `game/Village.cpp` diz quais mapas existem e em
-qual tile o jogador aparece. `map house` troca em tempo real: o tilemap é
-recarregado, os objetos do mapa anterior saem (menos o jogador) e a
-câmera é reposicionada. A câmera centraliza mapas menores que a tela, o
-que é o caso da casa (12×8 tiles).
+qual tile o jogador aparece. `map tiled_demo` troca em tempo real: o
+tilemap é recarregado, os objetos do mapa anterior saem (menos o jogador)
+e a câmera é reposicionada. A câmera centraliza mapas menores que a tela,
+o que é o caso da casa (12×8 tiles).
 
-Portas (pisar num tile e trocar de mapa) ainda não existem; por enquanto
-a troca é só pelo console.
+Portas: no `.tmx` são objetos `door` (dados); nos mapas `.map` antigos,
+a tabela `kDoors`. Em ambos os casos o jogador só precisa pisar na
+célula.
 
 ## Assets
 

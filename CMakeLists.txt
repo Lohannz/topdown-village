@@ -41,20 +41,28 @@ set(ULTIMA_SOURCES
 
     src/engine/scene/Character.cpp
     src/engine/scene/Npc.cpp
+    src/engine/scene/Prop.cpp
     src/engine/scene/Tilemap.cpp
+    src/engine/scene/Tmx.cpp
     src/engine/scene/World.cpp
-
+    src/engine/thirdparty/tinixml2.cpp
+    
     src/game/Game.cpp
     src/game/DayNight.cpp
+    src/game/DialogueBox.cpp
     src/game/InteractableSystem.cpp
     src/game/Player.cpp
     src/game/TileTarget.cpp
     src/game/Village.cpp
+    src/game/NpcTarget.cpp
 )
 
 add_executable(vila-2d ${ULTIMA_SOURCES})
 
-target_include_directories(vila-2d PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(vila-2d PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/thirdparty"
+)
 
 target_compile_definitions(vila-2d PRIVATE
     SDL_MAIN_HANDLED
